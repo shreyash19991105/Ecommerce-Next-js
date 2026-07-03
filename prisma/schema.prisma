@@ -6,8 +6,15 @@
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
+  runtime  = "nodejs"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+// Temporary probe model — replaced by the full schema in Step 3.
+model HealthCheck {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
 }
