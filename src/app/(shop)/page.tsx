@@ -9,7 +9,7 @@ import { ROUTES } from "@/lib/constants";
  */
 export default function HomePage() {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center gap-6 px-4 py-24 text-center">
+    <section className="mx-auto flex w-full max-w-5xl flex-col items-center justify-center gap-6 px-4 py-24 text-center">
       <span className="rounded-full border px-3 py-1 text-xs font-medium text-muted-foreground">
         Step 2 · Architecture ready
       </span>
@@ -28,6 +28,6 @@ export default function HomePage() {
           <Link href={ROUTES.admin}>Admin dashboard</Link>
         </Button>
       </div>
-    </main>
+    </section>
   );
 }
