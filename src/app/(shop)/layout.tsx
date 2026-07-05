@@ -1,14 +1,21 @@
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
+import { getCurrentUser } from "@/lib/session";
+import { getWishlistProductIds } from "@/services/wishlist.service";
+import { WishlistHydrator } from "@/features/wishlist/components/wishlist-hydrator";
 
 /**
- * Storefront layout: sticky header + footer around all shop pages. Route groups
- * keep this URL-transparent — a page at `(shop)/products/page.tsx` still
- * resolves to `/products`.
+ * Storefront layout: sticky header + footer around all shop pages. Also seeds
+ * the client wishlist store from the session so hearts + the header count are
+ * correct on first paint.
  */
-export default function ShopLayout({ children }: { children: React.ReactNode }) {
+export default async function ShopLayout({ children }: { children: React.ReactNode }) {
+  const user = await getCurrentUser();
+  const wishlistIds = user ? await getWishlistProductIds(user.id) : [];
+
   return (
     <div className="flex min-h-full flex-col">
+      <WishlistHydrator ids={wishlistIds} />
       <Header />
       <main className="flex-1">{children}</main>
       <Footer />

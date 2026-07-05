@@ -1,4 +1,4 @@
-import { Heart, ShoppingBag } from "lucide-react";
+import { ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -6,6 +6,7 @@ import { Container } from "@/components/layout/container";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { SearchBar } from "@/components/layout/search-bar";
 import { UserMenu } from "@/components/layout/user-menu";
+import { WishlistNavButton } from "@/components/layout/wishlist-nav-button";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
@@ -46,11 +47,7 @@ export async function Header() {
 
         <div className="ml-auto flex items-center gap-1">
           <ThemeToggle />
-          <Button asChild variant="ghost" size="icon" aria-label="Wishlist">
-            <Link href={ROUTES.wishlist}>
-              <Heart className="size-5" />
-            </Link>
-          </Button>
+          <WishlistNavButton />
           <Button asChild variant="ghost" size="icon" aria-label="Cart">
             <Link href={ROUTES.cart}>
               <ShoppingBag className="size-5" />
