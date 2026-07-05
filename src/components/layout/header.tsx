@@ -1,7 +1,7 @@
-import { ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { CartNavButton } from "@/components/layout/cart-nav-button";
 import { Container } from "@/components/layout/container";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { SearchBar } from "@/components/layout/search-bar";
@@ -48,11 +48,7 @@ export async function Header() {
         <div className="ml-auto flex items-center gap-1">
           <ThemeToggle />
           <WishlistNavButton />
-          <Button asChild variant="ghost" size="icon" aria-label="Cart">
-            <Link href={ROUTES.cart}>
-              <ShoppingBag className="size-5" />
-            </Link>
-          </Button>
+          <CartNavButton />
           <UserMenu user={user} />
         </div>
       </Container>

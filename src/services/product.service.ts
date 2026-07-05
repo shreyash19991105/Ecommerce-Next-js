@@ -3,7 +3,7 @@ import "server-only";
 import { PRODUCTS_PER_PAGE } from "@/lib/constants";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/generated/prisma/client";
-import type { ProductSummary } from "@/features/products/types";
+import type { ProductDetail, ProductSummary, SpecItem } from "@/features/products/types";
 import type { ListQuery, Paginated } from "@/types";
 
 /** Shared select for list cards — keeps queries lean and consistent. */
@@ -120,6 +120,101 @@ export async function getProducts(query: ListQuery): Promise<Paginated<ProductSu
     hasNextPage: page < totalPages,
     hasPrevPage: page > 1,
   };
+}
+
+/** Full product detail for the PDP, or null if not found / inactive. */
+export async function getProductBySlug(slug: string): Promise<ProductDetail | null> {
+  const p = await prisma.product.findFirst({
+    where: { slug, isActive: true },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      description: true,
+      price: true,
+      compareAtPrice: true,
+      sku: true,
+      categoryId: true,
+      tags: true,
+      specifications: true,
+      ratingAverage: true,
+      ratingCount: true,
+      isFeatured: true,
+      isTrending: true,
+      category: { select: { name: true, slug: true } },
+      brand: { select: { name: true, slug: true } },
+      images: { orderBy: { position: "asc" }, select: { url: true, alt: true } },
+      inventory: { select: { quantity: true, reserved: true } },
+      variants: {
+        where: { isActive: true },
+        orderBy: { createdAt: "asc" },
+        select: {
+          id: true,
+          name: true,
+          price: true,
+          options: true,
+          inventory: { select: { quantity: true, reserved: true } },
+        },
+      },
+    },
+  });
+
+  if (!p) return null;
+
+  const basePrice = p.price.toNumber();
+  const avail = (q?: { quantity: number; reserved: number } | null) =>
+    q ? Math.max(0, q.quantity - q.reserved) : 0;
+
+  const variants = p.variants.map((v) => {
+    const available = avail(v.inventory);
+    return {
+      id: v.id,
+      name: v.name,
+      price: v.price ? v.price.toNumber() : basePrice,
+      options: (v.options ?? {}) as Record<string, string>,
+      available,
+      inStock: available > 0,
+    };
+  });
+
+  // Total availability: sum of variant stock, or product-level stock if no variants.
+  const available = variants.length
+    ? variants.reduce((sum, v) => sum + v.available, 0)
+    : avail(p.inventory);
+
+  return {
+    id: p.id,
+    name: p.name,
+    slug: p.slug,
+    description: p.description,
+    price: basePrice,
+    compareAtPrice: p.compareAtPrice ? p.compareAtPrice.toNumber() : null,
+    sku: p.sku,
+    categoryId: p.categoryId,
+    category: p.category,
+    brand: p.brand,
+    tags: p.tags,
+    specifications: Array.isArray(p.specifications)
+      ? (p.specifications as unknown as SpecItem[])
+      : [],
+    images: p.images,
+    variants,
+    ratingAverage: p.ratingAverage,
+    ratingCount: p.ratingCount,
+    available,
+    inStock: available > 0,
+    isFeatured: p.isFeatured,
+    isTrending: p.isTrending,
+  };
+}
+
+/** All product slugs — for `generateStaticParams` / sitemaps. */
+export async function getAllProductSlugs(): Promise<string[]> {
+  const rows = await prisma.product.findMany({
+    where: { isActive: true },
+    select: { slug: true },
+  });
+  return rows.map((r) => r.slug);
 }
 
 /** A small set of related products (same category, excluding the current one). */
