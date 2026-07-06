@@ -23,13 +23,24 @@ function round2(n: number): number {
  * (optimistic display). Tax applies to the post-discount amount; shipping is
  * waived above the free-shipping threshold.
  */
-export function computeCartTotals(subtotal: number, discount = 0): CartTotals {
+export function computeCartTotals(
+  subtotal: number,
+  discount = 0,
+  /** Flat shipping override (e.g. Express). When omitted, the free-shipping rule applies. */
+  shippingOverride?: number,
+): CartTotals {
   const safeSubtotal = Math.max(0, round2(subtotal));
   const safeDiscount = Math.min(safeSubtotal, Math.max(0, round2(discount)));
   const taxable = safeSubtotal - safeDiscount;
   const tax = round2(taxable * TAX_RATE);
   const shipping =
-    safeSubtotal <= 0 || safeSubtotal >= FREE_SHIPPING_THRESHOLD ? 0 : DEFAULT_SHIPPING_FEE;
+    safeSubtotal <= 0
+      ? 0
+      : shippingOverride != null
+        ? round2(shippingOverride)
+        : safeSubtotal >= FREE_SHIPPING_THRESHOLD
+          ? 0
+          : DEFAULT_SHIPPING_FEE;
   const total = round2(taxable + tax + shipping);
 
   return {

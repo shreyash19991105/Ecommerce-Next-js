@@ -17,6 +17,34 @@ export const DEFAULT_SHIPPING_FEE = 79;
 /** Recently viewed products kept in local storage. */
 export const RECENTLY_VIEWED_LIMIT = 8;
 
+/** Shipping methods offered at checkout. `fee` is a flat surcharge. */
+export const SHIPPING_METHODS = [
+  {
+    id: "standard",
+    label: "Standard",
+    description: "3–5 business days",
+    fee: 0, // uses the free-shipping / DEFAULT_SHIPPING_FEE rule
+    etaDays: 5,
+  },
+  {
+    id: "express",
+    label: "Express",
+    description: "1–2 business days",
+    fee: 149,
+    etaDays: 2,
+  },
+] as const;
+
+export type ShippingMethodId = (typeof SHIPPING_METHODS)[number]["id"];
+
+/** Payment methods. */
+export const PAYMENT_METHODS = [
+  { id: "RAZORPAY", label: "Pay online", description: "UPI, cards, netbanking & wallets" },
+  { id: "COD", label: "Cash on delivery", description: "Pay when your order arrives" },
+] as const;
+
+export type PaymentMethodId = (typeof PAYMENT_METHODS)[number]["id"];
+
 /** Sorting options exposed in the catalog UI. */
 export const SORT_OPTIONS = [
   { label: "Relevance", value: "relevance" },
