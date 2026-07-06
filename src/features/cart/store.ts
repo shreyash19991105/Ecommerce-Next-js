@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-import type { CartLine } from "@/features/cart/types";
+import type { CartLine, MinimalCartLine } from "@/features/cart/types";
 
 export function lineKey(productId: string, variantId?: string | null): string {
   return `${productId}:${variantId ?? "default"}`;
@@ -11,9 +11,13 @@ export function lineKey(productId: string, variantId?: string | null): string {
 
 interface CartState {
   items: CartLine[];
+  couponCode: string | null;
   addItem: (line: Omit<CartLine, "id" | "quantity">, qty?: number) => void;
   removeItem: (id: string) => void;
   updateQty: (id: string, qty: number) => void;
+  /** Reconcile local items from server-resolved data (merge/hydrate). */
+  replaceAll: (items: CartLine[]) => void;
+  setCoupon: (code: string | null) => void;
   clear: () => void;
 }
 
@@ -26,6 +30,7 @@ export const useCartStore = create<CartState>()(
   persist(
     (set) => ({
       items: [],
+      couponCode: null,
 
       addItem: (line, qty = 1) =>
         set((state) => {
@@ -50,7 +55,11 @@ export const useCartStore = create<CartState>()(
             .filter((i) => i.quantity > 0),
         })),
 
-      clear: () => set({ items: [] }),
+      replaceAll: (items) => set({ items }),
+
+      setCoupon: (code) => set({ couponCode: code }),
+
+      clear: () => set({ items: [], couponCode: null }),
     }),
     { name: "nextshop-cart", version: 1 },
   ),
@@ -62,3 +71,12 @@ export const selectTotalItems = (s: CartState) =>
 
 export const selectSubtotal = (s: CartState) =>
   s.items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+
+/** Map store lines to the minimal shape the server resolves against. */
+export function toMinimalLines(items: CartLine[]): MinimalCartLine[] {
+  return items.map((i) => ({
+    productId: i.productId,
+    variantId: i.variantId,
+    quantity: i.quantity,
+  }));
+}
